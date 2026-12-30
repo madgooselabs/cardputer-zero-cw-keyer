@@ -13,7 +13,7 @@
     ],
     "icon": "assets/icon.png",
     "license": "MIT",
-    "source_repo": "https://github.com/madgooselabs/cardputer-cw-keyer",
+    "source_repo": "https://github.com/madgooselabs/cardputer-zero-cw-keyer",
     "author": { "github": "madgooselabs", "display_name": "madgooselabs" },
     "share_code": "CWKY",
     "permissions": {
