@@ -6,8 +6,8 @@
 #
 # Build the package (on the Pi, after a device configure+build):
 #   cmake --build build-dev -j1 && ( cd build-dev && cpack )
-# Output: dist/cardputer-cw-keyer_<version>-<rev>_arm64.deb
-# Install: sudo dpkg -i dist/cardputer-cw-keyer_*.deb  (launch from the APPLaunch
+# Output: dist/zero-cw-keyer_<version>-<rev>_arm64.deb
+# Install: sudo dpkg -i dist/zero-cw-keyer_*.deb  (launch from the APPLaunch
 #          menu; or: sudo systemctl restart APPLaunch.service)
 
 include(GNUInstallDirs)
@@ -23,7 +23,7 @@ set(APP_MAINTAINER          "madgooselabs <madgooselabs@users.noreply.github.com
 # Generate the .desktop from the template (@PLACEHOLDER@ substitution).
 set(APP_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/package")
 configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/templates/cardputer-cw-keyer.desktop.in"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/templates/zero-cw-keyer.desktop.in"
     "${APP_GENERATED_DIR}/${PROJECT_NAME}.desktop"
     @ONLY
 )
@@ -39,7 +39,7 @@ install(FILES "${APP_GENERATED_DIR}/${PROJECT_NAME}.desktop"
 # the package ships NO systemd service and installs NO sudoers file — nothing
 # in it runs as root on its own, which keeps it store-eligible (the store CI
 # rejects any bundled root *.service). It lands at the path the app looks for
-# by default: /usr/lib/cardputer-cw-keyer/cw-usb-gadget.sh (override for an SSH
+# by default: /usr/lib/zero-cw-keyer/cw-usb-gadget.sh (override for an SSH
 # dev run with CW_KEYER_GADGET=/path/to/scripts/cw-usb-gadget.sh).
 install(PROGRAMS "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cw-usb-gadget.sh"
         DESTINATION "lib/${PROJECT_NAME}" COMPONENT app)
@@ -53,7 +53,7 @@ set(CPACK_PACKAGE_VENDOR           "${APP_MAINTAINER}")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${APP_PACKAGE_DESCRIPTION}")
 set(CPACK_PACKAGE_VERSION          "${PROJECT_VERSION}")
 
-set(CPACK_DEBIAN_PACKAGE_NAME         "cardputer-cw-keyer")
+set(CPACK_DEBIAN_PACKAGE_NAME         "zero-cw-keyer")
 set(CPACK_DEBIAN_PACKAGE_VERSION      "${PROJECT_VERSION}")
 set(CPACK_DEBIAN_PACKAGE_RELEASE      "${APP_DEBIAN_REVISION}")
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "${APP_DEBIAN_ARCHITECTURE}")
@@ -67,7 +67,7 @@ set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION TRUE)
 
 set(CPACK_DEB_COMPONENT_INSTALL       ON)
 set(CPACK_COMPONENTS_ALL              app)
-set(CPACK_DEBIAN_APP_PACKAGE_NAME     "cardputer-cw-keyer")
+set(CPACK_DEBIAN_APP_PACKAGE_NAME     "zero-cw-keyer")
 set(CPACK_DEBIAN_APP_FILE_NAME        "DEB-DEFAULT")
 
 include(CPack)

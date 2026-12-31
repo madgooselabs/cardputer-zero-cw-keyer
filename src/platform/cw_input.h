@@ -25,7 +25,7 @@ struct CwInputConfig {
   unsigned int   dah_offset = 14;     // Grove UART-mux pin -> BCM GPIO14 (dah paddle)
   bool           set_grove_uart_mode = true;  // write grove_fun=0 so Grove routes to the UART pins
   const char*    grove_fun_path = "/sys/class/leds/grove_fun/brightness";
-  const char*    consumer = "cardputer-cw-keyer";
+  const char*    consumer = "zero-cw-keyer";
   cw::KeyerMode  mode = cw::KeyerMode::Straight;
   int            wpm = 15;
   unsigned int   poll_interval_us = 500;

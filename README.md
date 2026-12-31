@@ -1,4 +1,4 @@
-# cardputer-cw-keyer
+# zero-cw-keyer
 
 A slim LVGL v9.5 CW (Morse) keyer and decoder for the CardputerZero's 1.9" LCD
 (`/dev/fb0`). A straight key or paddle on the Grove port is read via libgpiod;
@@ -52,7 +52,7 @@ the symbol keycodes, so Alt+key works.
 
 CLI flags: `--straight`, `--paddle`, `--wpm=18`, `--tone=700` (Hz), `--vol=50`
 (%), `--no-tone`. Keyer mode, WPM, and tone state persist in
-`$XDG_CONFIG_HOME/cardputer-cw-keyer/cardputer-cw-keyer.conf` (else
+`$XDG_CONFIG_HOME/zero-cw-keyer/zero-cw-keyer.conf` (else
 `~/.config/...`); flags override saved values.
 
 ## Sidetone
@@ -92,7 +92,7 @@ and never cleanly resumes on exit.
 sudo apt install -y build-essential cmake ninja-build git libsdl2-dev
 cmake -S . -B build-desktop -G Ninja -DUSE_DESKTOP=ON
 cmake --build build-desktop
-./build-desktop/cardputer-cw-keyer      # 320x170 SDL window (layout preview; no live key)
+./build-desktop/zero-cw-keyer      # 320x170 SDL window (layout preview; no live key)
 ```
 
 ## Build + package — device
@@ -104,8 +104,8 @@ package):
 sudo apt install -y build-essential cmake git libgpiod-dev libasound2-dev
 cmake -S . -B build-dev -DUSE_DESKTOP=OFF
 cmake --build build-dev -j1            # -j1: LVGL is the heavy compile
-( cd build-dev && cpack )              # -> dist/cardputer-cw-keyer_<ver>-<rev>_arm64.deb
-sudo dpkg -i dist/cardputer-cw-keyer_*.deb
+( cd build-dev && cpack )              # -> dist/zero-cw-keyer_<ver>-<rev>_arm64.deb
+sudo dpkg -i dist/zero-cw-keyer_*.deb
 sudo systemctl restart APPLaunch.service   # if it doesn't show in the menu
 ```
 
@@ -127,7 +127,7 @@ store forbids a bundled root service, so the app brings the gadget up on demand
 through `sudo`, with the device password typed on-screen. No sudoers file and no
 systemd service are installed.
 
-Press `g` to run the helper (`/usr/lib/cardputer-cw-keyer/cw-usb-gadget.sh up`)
+Press `g` to run the helper (`/usr/lib/zero-cw-keyer/cw-usb-gadget.sh up`)
 via `sudo -S -k`; the password is piped to sudo on stdin and saved nowhere. On
 success the gadget appears, the app opens `/dev/hidg0` + `/dev/ttyGS0`, and the
 keyer is plug-and-play. Press `g` again to take it down and return the port to
@@ -138,7 +138,7 @@ For an SSH dev run where the helper isn't installed, point the app at the repo
 copy:
 
 ```sh
-CW_KEYER_GADGET="$PWD/scripts/cw-usb-gadget.sh" ./build-dev/cardputer-cw-keyer
+CW_KEYER_GADGET="$PWD/scripts/cw-usb-gadget.sh" ./build-dev/zero-cw-keyer
 ```
 
 Requirements: USB device mode (`dtoverlay=dwc2` in `/boot/firmware/config.txt`)

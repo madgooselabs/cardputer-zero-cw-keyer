@@ -86,7 +86,7 @@ static bool      g_help_open  = false;
 /* ---- persisted settings: $XDG_CONFIG_HOME/<app>/<app>.conf, else
  *      ~/.config/<app>/<app>.conf; the desktop preview just uses a bare file
  *      in the working dir ------------------------------------------------ */
-static const char* kAppName = "cardputer-cw-keyer";
+static const char* kAppName = "zero-cw-keyer";
 
 static std::string settings_path() {
 #if defined(USE_DESKTOP) && USE_DESKTOP
@@ -854,7 +854,7 @@ int main(int argc, char** argv) {
     const char* ghelp = getenv("CW_KEYER_GADGET");
     std::string helper = (ghelp && *ghelp)
         ? std::string(ghelp)
-        : std::string("/usr/lib/cardputer-cw-keyer/cw-usb-gadget.sh");
+        : std::string("/usr/lib/zero-cw-keyer/cw-usb-gadget.sh");
     platform::UsbGadget gadget(helper, usb_cfg.hid.device, usb_cfg.serial.device);
     g_gadget = &gadget;
 
