@@ -34,6 +34,15 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMP
 install(FILES "${APP_GENERATED_DIR}/${PROJECT_NAME}.desktop"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/APPLaunch/applications" COMPONENT app)
 
+# Store/launcher icon. APPLaunch resolves the .desktop `Icon=` relative to
+# /usr/share/APPLaunch/, and the store's web uploader reads the icon straight from
+# the .deb (it parses the package, not app-builder.json). Install the 256x256 PNG
+# as ${PROJECT_NAME}.png so `Icon=share/images/${PROJECT_NAME}.png` resolves both
+# on-device and at upload time. Mirrors the CardputerZero/Template layout.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon.png"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/APPLaunch/share/images"
+        RENAME "${PROJECT_NAME}.png" COMPONENT app)
+
 # USB-gadget helper (root up/down of the configfs HID+ACM gadget). The app
 # runs this on demand through sudo, with the device password typed in-app, so
 # the package ships NO systemd service and installs NO sudoers file — nothing
