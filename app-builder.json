@@ -1,6 +1,6 @@
 {
-  "app_name": "CW Keyer",
-  "package_name": "cardputer-cw-keyer",
+  "app_name": "Zero CW Keyer",
+  "package_name": "zero-cw-keyer",
   "version": "0.3.0",
   "description": "Morse key/paddle reader, decoder, sidetone and USB keyer for the CardputerZero",
 
@@ -15,7 +15,7 @@
     "license": "MIT",
     "source_repo": "https://github.com/madgooselabs/cardputer-zero-cw-keyer",
     "author": { "github": "madgooselabs", "display_name": "madgooselabs" },
-    "share_code": "CWKY",
+    "share_code": "ZCWKY",
     "permissions": {
       "camera": false,
       "microphone": false,
