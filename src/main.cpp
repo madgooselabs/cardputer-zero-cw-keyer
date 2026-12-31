@@ -121,7 +121,7 @@ static void load_settings(platform::CwInputConfig& cfg, platform::SidetoneConfig
         else if (k == "tone")                              st.enabled = (v != 0);
         else if (k == "tonehz"    && v >= 200 && v <= 1200) st.freq_hz = (unsigned)v;
         else if (k == "vol"       && v >= 0 && v <= 100)    st.amplitude = v / 100.0f;
-        else if (k == "usbtarget" && v >= 0 && v <= 2)      usb.target = (platform::UsbTarget)v;
+        else if (k == "usbtarget" && v >= 0 && v <= 3)      usb.target = (platform::UsbTarget)v;
         else if (k == "usbraw")                            usb.content = v ? platform::UsbContent::Raw
                                                                            : platform::UsbContent::Decoded;
         else if (k == "usbkeying")                         usb.serial.keying = v ? platform::UsbSerialKeying::Ascii
@@ -362,6 +362,8 @@ static void refresh_ui(void) {
         last_utgt = utgt; last_uraw = uraw; last_uok = uok; last_ukey = ukey;
         if (utgt == (int)platform::UsbTarget::Off) {
             lv_label_set_text(g_usblbl, "USB off");
+        } else if (utgt == (int)platform::UsbTarget::WinKeyer) {
+            lv_label_set_text(g_usblbl, uok ? "USB WK" : "USB WK (no dev)");
         } else {
             const char* tn = utgt == (int)platform::UsbTarget::Hid ? "HID" : "ser";
             const char* cn = uraw ? "raw" : "dec";
@@ -640,10 +642,11 @@ static void poll_keys(void) {
                 case KEY_EQUAL:      if (g_tone) { g_tone->set_freq(g_tone->freq() + 50);   persist_settings(); } break;
                 case KEY_COMMA:      if (g_tone) { g_tone->set_volume(g_tone->volume() - 0.1f); persist_settings(); } break;
                 case KEY_DOT:        if (g_tone) { g_tone->set_volume(g_tone->volume() + 0.1f); persist_settings(); } break;
-                case KEY_U:          if (g_usb) {  /* route Off -> HID -> Serial -> Off */
+                case KEY_U:          if (g_usb) {  /* Off -> HID -> Serial -> WinKeyer -> Off */
                                         using T = platform::UsbTarget;
                                         T t = g_usb->target();
-                                        g_usb->set_target(t == T::Off ? T::Hid : t == T::Hid ? T::Serial : T::Off);
+                                        g_usb->set_target(t == T::Off ? T::Hid : t == T::Hid ? T::Serial
+                                                          : t == T::Serial ? T::WinKeyer : T::Off);
                                         persist_settings();
                                      } break;
                 case KEY_R:          if (g_usb) {  /* toggle decoded <-> raw */
@@ -795,6 +798,7 @@ int main(int argc, char** argv) {
         else if (!strncmp(argv[i], "--raw-key=", 10)) usb_cfg.hid.raw_usage = (unsigned)strtol(argv[i] + 10, nullptr, 0);
         else if (!strcmp(argv[i], "--usb=hid"))      usb_cfg.target = platform::UsbTarget::Hid;
         else if (!strcmp(argv[i], "--usb=serial"))   usb_cfg.target = platform::UsbTarget::Serial;
+        else if (!strcmp(argv[i], "--usb=winkeyer")) usb_cfg.target = platform::UsbTarget::WinKeyer;
         else if (!strcmp(argv[i], "--usb=off") ||
                  !strcmp(argv[i], "--no-usb"))       usb_cfg.target = platform::UsbTarget::Off;
         else if (!strcmp(argv[i], "--usb-raw"))      usb_cfg.content = platform::UsbContent::Raw;
@@ -836,6 +840,9 @@ int main(int argc, char** argv) {
 
     platform::UsbOutput usb(usb_cfg);
     g_usb = &usb;
+    /* WinKeyer mode: route the engine's keyed output to the local sidetone. */
+    usb.set_winkeyer_sinks([&tone](bool down)   { tone.set_key(down); },
+                           [&tone](unsigned hz) { tone.set_freq(hz);  });
     std::string uerr;
     usb.start(uerr);
     if (!uerr.empty())
@@ -871,6 +878,7 @@ int main(int argc, char** argv) {
 #endif
     while (g_running) {
         lv_timer_handler();
+        usb.pump(tick_cb());   /* WinKeyer: drain CDC RX -> engine, advance sender */
 #if !(defined(USE_DESKTOP) && USE_DESKTOP)
         poll_keys();
         gadget_pump();   /* advance any in-flight gadget up/down without blocking */

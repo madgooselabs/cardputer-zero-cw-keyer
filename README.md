@@ -37,7 +37,7 @@ Dry contacts, 3.3 V logic. Override pins/chip with `--dit=N --dah=N --chip=/dev/
 | `-` / `=` | sidetone pitch down / up (50 Hz steps, 200–1200) |
 | `,` / `.` | sidetone volume down / up (10% steps) |
 | `s` | mute / unmute the sidetone |
-| `u` | USB output: off → HID → serial |
+| `u` | USB output: off → HID → serial → WinKeyer |
 | `r` | USB content: decoded ↔ raw |
 | `y` | serial raw signalling: RTS line ↔ `1`/`0` bytes |
 | `g` | USB gadget up / down (prompts for the device password) |
@@ -159,6 +159,11 @@ Mode details:
 - Serial raw — selectable with `y` (or `--serial-key=rts|ascii`): RTS
   asserts/deasserts the RTS modem line (fldigi, N1MM, rig keying); `1/0` writes
   an ASCII `'1'` (down) / `'0'` (up) byte per edge.
+- WinKeyer — a fifth `u` stop (status `USB WK`) that presents to the host as a
+  K1EL WinKeyer (reports v3.1) over `/dev/ttyGS0`, so CW logging/contest software
+  (N1MM, fldigi, K1EL's own WK3demo) drives it: host text is keyed as CW on the
+  sidetone and paddle-sent characters are echoed back. Keys the sidetone only
+  today — see To-do.
 
 The top status row shows target/content (and `RTS` or `1/0` in serial+raw), with
 a `(no dev)` cue if the gadget isn't up. Startup defaults: `--usb=hid|serial|off`,
@@ -173,6 +178,16 @@ for a manual run, use `sudo` or add your user to the `gpio`/`input` groups with 
 udev rule. `grove_fun` (`/sys/class/leds/grove_fun/brightness`) needs root to
 flip to UART — set it once at boot if not running as root. The sidetone needs an
 ALSA/PipeWire device reachable by the running user; if none opens, it runs silent.
+
+## To-do
+
+- **Rig keying.** WinKeyer mode (and the keyer in general) drives the sidetone
+  but has no output to a transmitter's key line, so it can't put CW on the air
+  yet. An opto-isolated key output (a GPIO → opto → the rig's KEY jack) would
+  make it a real on-air keyer and light up the WinKeyer PTT/tune commands, which
+  are parsed but idle until then. (Note: clean on-air CW from a non-realtime
+  Linux loop needs tighter key-edge timing than the ~5 ms main-loop tick.)
+  Left for later — contributions welcome.
 
 ## Layout
 

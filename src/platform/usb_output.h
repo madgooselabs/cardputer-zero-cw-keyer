@@ -17,9 +17,11 @@
 #pragma once
 
 #include <atomic>
+#include <functional>
 #include <string>
 
 #include "usb_hid.h"
+#include "winkeyer.h"
 
 namespace platform {
 
@@ -45,6 +47,10 @@ class UsbSerial {
   void send_char(char c);   // decoded: write the byte
   void set_key(bool down);  // raw: RTS line or '1'/'0' byte per keying mode
 
+  // Raw byte I/O for the WinKeyer binary protocol (bidirectional).
+  size_t read_raw(uint8_t* buf, size_t n);        // non-blocking; 0 = nothing
+  void   write_raw(const uint8_t* buf, size_t n); // best-effort
+
   void            set_keying(UsbSerialKeying k) { keying_.store(k); }
   UsbSerialKeying keying() const                { return keying_.load(); }
 
@@ -54,7 +60,7 @@ class UsbSerial {
   std::atomic<UsbSerialKeying> keying_{UsbSerialKeying::Rts};
 };
 
-enum class UsbTarget  { Off, Hid, Serial };
+enum class UsbTarget  { Off, Hid, Serial, WinKeyer };
 enum class UsbContent { Decoded, Raw };
 
 struct UsbOutputConfig {
@@ -71,6 +77,13 @@ class UsbOutput {
   void start(std::string& status);   // opens both sinks; status summarizes misses
   void reopen(std::string& status);  // retry opening any sink not yet open (after gadget-up)
   void stop();
+
+  // WinKeyer host-mode. When target == WinKeyer the CDC serial link carries the
+  // K1EL WinKeyer protocol instead of decoded/raw keying. pump() must run from
+  // the main loop; the sinks route the engine's keyed output to the sidetone.
+  void pump(uint32_t now_ms);
+  void set_winkeyer_sinks(std::function<void(bool)> key,
+                          std::function<void(unsigned)> tone);
 
   void on_key(bool down);  // from the keyed-edge listener (raw modes)
   void on_char(char c);    // from the decoded-char listener (decoded modes)
@@ -94,6 +107,16 @@ class UsbOutput {
   std::atomic<UsbContent> content_;
   bool                    hid_ok_ = false;
   bool                    serial_ok_ = false;
+
+  // WinKeyer engine — active only while target == WinKeyer.
+  winkeyer::Keyer               wk_;
+  bool                          wk_begun_ = false;
+  std::function<void(bool)>     wk_key_sink_;
+  std::function<void(unsigned)> wk_tone_sink_;
+  void ensure_wk_begun();
+  static void wk_tx_cb(void* ctx, uint8_t b);     // engine -> serial
+  static void wk_key_cb(void* ctx, bool down);    // engine -> sidetone key
+  static void wk_tone_cb(void* ctx, uint16_t hz); // engine -> sidetone pitch
 };
 
 }  // namespace platform

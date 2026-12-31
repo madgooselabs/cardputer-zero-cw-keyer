@@ -57,11 +57,13 @@ add_executable(cardputer-cw-keyer
     src/platform/usb_hid.cpp
     src/platform/usb_output.cpp
     src/platform/usb_gadget.cpp
+    src/winkeyer/winkeyer.cpp
 )
 target_include_directories(cardputer-cw-keyer PRIVATE
     ${lvgl_SOURCE_DIR}                               # "lvgl.h" and "src/drivers/..."
     ${CMAKE_CURRENT_SOURCE_DIR}/src/cw
     ${CMAKE_CURRENT_SOURCE_DIR}/src/platform
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/winkeyer
 )
 
 # CwInput runs a worker thread in both builds.
